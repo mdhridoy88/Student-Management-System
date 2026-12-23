@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Students Result Management System</title>
+  <meta name="description" content="Manage students, subjects, exam marks, GPA calculations, and printable result sheets entirely in your browser using LocalStorage." />
+  <meta property="og:title" content="Students Result Management System" />
+  <meta property="og:description" content="Manage students, subjects, exam marks, GPA calculations, and printable result sheets entirely in your browser using LocalStorage." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Mobile sidebar backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop no-print" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar no-print" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <button type="button" class="brand-btn" data-nav="dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              <path d="m9 9.5 2 2 4-4"></path>
+            </svg>
+          </span>
+          <span class="brand-text">ResultLedger</span>
+        </button>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-link active" data-nav="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+            <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+            <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+            <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-link" data-nav="students">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Students</span>
+          <span id="navStudentCount" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-link" data-nav="marks">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path>
+          </svg>
+          <span>Enter Marks</span>
+        </button>
+
+        <button type="button" class="nav-link" data-nav="results">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M16 13H8"></path>
+            <path d="M16 17H8"></path>
+            <path d="M10 9H8"></path>
+          </svg>
+          <span>Result Sheet</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-utility-group">
+          <button type="button" id="themeToggleBtn" class="utility-btn">
+            <span id="themeIconWrap" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </span>
+            <span id="themeLabel">Dark theme</span>
+          </button>
+
+          <button type="button" id="exportBackupBtn" class="utility-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" x2="12" y1="15" y2="3"></line>
+            </svg>
+            <span>Backup JSON</span>
+          </button>
+
+          <button type="button" id="importBackupBtn" class="utility-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" x2="12" y1="3" y2="15"></line>
+            </svg>
+            <span>Restore JSON</span>
+          </button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+          <button type="button" id="resetSampleBtn" class="utility-btn utility-btn-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Reset Sample Data</span>
+          </button>
+        </div>
+
+        <p class="storage-note">Stored locally in this browser via LocalStorage.</p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">ResultLedger</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="topbarPrimaryBtn" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="M12 5v14"></path>
+            </svg>
+            <span id="topbarPrimaryLabel">Add Student</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="content-wrap">
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view active" aria-labelledby="pageTitle">
+          <div class="section-bar">
+            <div>
+              <h2 class="section-heading">Performance Overview</h2>
+              <p class="section-sub">Live summary computed from marks saved on this device.</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Select exam for dashboard statistics">
+              <button type="button" class="seg-btn active" data-dash-exam="Final Exam">Final Exam</button>
+              <button type="button" class="seg-btn" data-dash-exam="Mid Term">Mid Term</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="dashboardStats">
+            <!-- Rendered by script.js -->
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Top 5 Students</h3>
+                  <p class="panel-sub">Ranked by GPA, then by total marks obtained.</p>
+                </div>
+                <button type="button" class="text-link" data-nav="results">View full sheet &rarr;</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th class="num-col">Total Marks</th>
+                      <th class="num-col">GPA</th>
+                      <th>Grade</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topStudentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Grade Distribution</h3>
+                  <p class="panel-sub">Spread of final grades for the selected exam.</p>
+                </div>
+              </div>
+              <div id="gradeChart" class="grade-chart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. STUDENTS VIEW -->
+        <section id="view-students" class="view" aria-label="Students management">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="search" id="studentSearchInput" placeholder="Search by name, roll, class, or father's name..." aria-label="Search students" />
+            </div>
+
+            <div class="toolbar-actions">
+              <select id="studentClassFilter" class="select-control" aria-label="Filter students by class">
+                <option value="All">All classes</option>
+              </select>
+              <span id="studentCountMeta" class="toolbar-meta">0 students</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num-col">Roll No</th>
+                    <th>Class</th>
+                    <th>Student Name</th>
+                    <th>Father's Name</th>
+                    <th>Final Exam</th>
+                    <th>Mid Term</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ENTER MARKS VIEW -->
+        <section id="view-marks" class="view" aria-label="Enter student marks">
+          <div class="toolbar">
+            <div class="marks-selectors">
+              <div class="field-inline">
+                <label for="marksStudentSelect" class="field-label">Student</label>
+                <select id="marksStudentSelect" class="select-control select-wide"></select>
+              </div>
+              <div class="field-inline">
+                <label for="marksExamSelect" class="field-label">Exam</label>
+                <select id="marksExamSelect" class="select-control">
+                  <option value="Final Exam">Final Exam</option>
+                  <option value="Mid Term">Mid Term</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <button type="button" id="addSubjectBtn" class="btn btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5v14"></path>
+                </svg>
+                <span>Add Subject</span>
+              </button>
+              <button type="button" id="clearMarksBtn" class="btn btn-outline-danger">Clear Marks</button>
+            </div>
+          </div>
+
+          <div id="marksStudentBanner" class="context-strip"></div>
+
+          <form id="marksForm" novalidate>
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="data-table marks-table">
+                  <thead>
+                    <tr>
+                      <th>Subject Name</th>
+                      <th class="num-col">Full Marks</th>
+                      <th class="marks-input-col">Marks Obtained</th>
+                      <th class="num-col">Percent</th>
+                      <th>Grade</th>
+                      <th class="num-col">Point</th>
+                      <th>Result</th>
+                      <th class="actions-col">Subject</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marksTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="marks-footer">
+                <div id="liveMarksPreview" class="live-preview"></div>
+                <div class="marks-footer-actions">
+                  <button type="submit" id="saveMarksBtn" class="btn btn-primary">Save Marks</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 4. RESULT SHEET VIEW -->
+        <section id="view-results" class="view" aria-label="Result sheet">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="segmented-control" role="group" aria-label="Select exam for result sheet">
+                <button type="button" class="seg-btn active" data-result-exam="Final Exam">Final Exam</button>
+                <button type="button" class="seg-btn" data-result-exam="Mid Term">Mid Term</button>
+              </div>
+              <div class="search-box search-compact">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input type="search" id="resultSearchInput" placeholder="Search roll or name..." aria-label="Search result sheet" />
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <select id="resultClassFilter" class="select-control" aria-label="Filter results by class">
+                <option value="All">All classes</option>
+              </select>
+              <select id="resultStatusFilter" class="select-control" aria-label="Filter results by status">
+                <option value="All">All status</option>
+                <option value="PASS">Passed</option>
+                <option value="FAIL">Failed</option>
+                <option value="PENDING">Pending</option>
+              </select>
+              <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" x2="12" y1="15" y2="3"></line>
+                </svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num-col">Roll</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th class="num-col">Total Marks</th>
+                    <th class="num-col">GPA</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th class="actions-col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="resultSheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- STUDENT FORM MODAL -->
+  <div id="studentModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="studentModalTitle" class="modal-title">Add Student</h2>
+          <p class="modal-sub">Roll number must be unique within the same class.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="studentModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="studentForm" class="modal-body" novalidate>
+        <input type="hidden" id="studentIdInput" />
+        <div id="studentFormError" class="form-error" role="alert" hidden></div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="studentRollInput" class="field-label">Roll Number *</label>
+            <input type="text" id="studentRollInput" class="text-input mono" placeholder="e.g. 101" required />
+          </div>
+          <div class="form-field">
+            <label for="studentClassInput" class="field-label">Class *</label>
+            <input type="text" id="studentClassInput" class="text-input" placeholder="e.g. Class 10" list="classSuggestions" required />
+            <datalist id="classSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="studentNameInput" class="field-label">Student Name *</label>
+          <input type="text" id="studentNameInput" class="text-input" placeholder="Full name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="studentFatherInput" class="field-label">Father's Name *</label>
+          <input type="text" id="studentFatherInput" class="text-input" placeholder="Father's full name" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="studentModal">Cancel</button>
+          <button type="submit" id="studentSubmitBtn" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUBJECT FORM MODAL -->
+  <div id="subjectModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="subjectModalTitle" class="modal-title">Add Subject</h2>
+          <p class="modal-sub">Minimum pass mark is 33% in every subject.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="subjectModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="subjectForm" class="modal-body" novalidate>
+        <input type="hidden" id="subjectIdInput" />
+        <div id="subjectFormError" class="form-error" role="alert" hidden></div>
+
+        <div class="form-field">
+          <label for="subjectNameInput" class="field-label">Subject Name *</label>
+          <input type="text" id="subjectNameInput" class="text-input" placeholder="e.g. Physics" required />
+        </div>
+
+        <div class="form-field">
+          <label for="subjectFullMarksInput" class="field-label">Full Marks *</label>
+          <input type="number" id="subjectFullMarksInput" class="text-input mono" min="1" max="500" step="1" value="100" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="subjectModal">Cancel</button>
+          <button type="submit" id="subjectSubmitBtn" class="btn btn-primary">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle" class="modal-title">Confirm Action</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Cancel</button>
+          <button type="button" id="confirmProceedBtn" class="btn btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE RESULT SHEET MODAL -->
+  <div id="sheetModal" class="modal-overlay sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle" hidden>
+    <div class="modal-card modal-lg sheet-modal-card">
+      <div class="modal-header no-print">
+        <div>
+          <h2 id="sheetModalTitle" class="modal-title">Academic Result Sheet</h2>
+          <p class="modal-sub">Preview subject-wise grades or print this transcript directly.</p>
+        </div>
+        <div class="header-action-pair">
+          <button type="button" id="printSheetBtn" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect width="12" height="8" x="6" y="14"></rect>
+            </svg>
+            <span>Print Result Sheet</span>
+          </button>
+          <button type="button" class="icon-btn" data-close-modal="sheetModal" aria-label="Close result sheet">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="printableSheetContent" class="sheet-body">
+        <!-- Rendered by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

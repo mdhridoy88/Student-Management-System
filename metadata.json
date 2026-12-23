@@ -1,0 +1,6 @@
+{
+  "name": "Shelfmark Library Manager",
+  "description": "A local-first library management system for cataloging books, managing members, issuing and returning loans, tracking overdue fines, and backing up data on your device.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
